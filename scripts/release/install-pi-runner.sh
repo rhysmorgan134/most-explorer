@@ -13,7 +13,7 @@ if [[ -f .runner ]]; then
   python3 - <<'PY'
 import json
 from pathlib import Path
-runner=json.loads(Path('.runner').read_text())
+runner=json.loads(Path('.runner').read_text(encoding='utf-8-sig'))
 if runner.get('gitHubUrl','').rstrip('/').lower()!='https://github.com/rhysmorgan134/most-explorer':
     raise SystemExit('Existing runner belongs to another repository; refusing to modify it')
 print('Existing MOST Explorer runner configuration retained')
