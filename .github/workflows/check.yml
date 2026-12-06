@@ -23,4 +23,8 @@ jobs:
       - run: npm run build:bundle
       - run: node node_modules/electron/install.js
       - run: npm run release:native
+      - name: Configure Electron sandbox for the hosted Linux test
+        run: |
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
       - run: xvfb-run -a npm run release:smoke

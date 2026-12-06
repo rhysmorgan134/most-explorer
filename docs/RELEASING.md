@@ -35,9 +35,9 @@ You need repository admin/owner access once to obtain a short-lived registration
 On an authenticated maintenance computer, copy the reviewed installer to the Pi, then pipe the token directly into it:
 
 ```sh
-scp scripts/release/install-pi-runner.sh pi@192.168.0.218:/tmp/install-most-explorer-runner.sh
+scp scripts/release/install-pi-runner.sh pi@YOUR_PI_HOST:/tmp/install-most-explorer-runner.sh
 gh api --method POST repos/rhysmorgan134/most-explorer/actions/runners/registration-token --jq .token \
-  | ssh pi@192.168.0.218 'bash /tmp/install-most-explorer-runner.sh'
+  | ssh pi@YOUR_PI_HOST 'bash /tmp/install-most-explorer-runner.sh'
 ```
 
 The installer downloads the official ARM64 GitHub runner, checks its published SHA-256, registers it for MOST Explorer and installs an automatic service as the normal Pi user. Its idempotent path refuses a directory registered to a different repository. Registration tokens are consumed from stdin and not saved by the script. GitHub's runner stores its normal service credentials in its own protected directory.
@@ -50,6 +50,8 @@ Confirm the runner shows **Idle/Online** on GitHub. On the Pi:
 cd ~/actions-runner-most-explorer
 sudo ./svc.sh status
 ```
+
+The hosted Ubuntu test configures Electron’s setuid sandbox helper in its disposable runner before launch; it does not disable Chromium sandboxing. The Pi supports unprivileged user namespaces.
 
 Build smoke tests explicitly disable board/network transports. No physical board, MOST ring, programmer or EEPROM access is needed for CI. Ordinary application startup retains the original driver's normal behaviour; the flag is solely for release validation.
 
