@@ -1,0 +1,89 @@
+
+> most-explorer@3.0.0-beta.3 typecheck:web
+> tsc --noEmit -p tsconfig.web.json --composite false
+
+src/main/parsers/JlrTouch.ts(4,3): error TS6133: 'DeallocResult' is declared but its value is never read.
+src/main/parsers/JlrTouch.ts(7,3): error TS2724: '"socketmost/dist/modules/Messages"' has no exported member named 'SocketMostMessageRx'. Did you mean 'SourceMostMessage'?
+src/renderer/src/App.tsx(23,7): error TS6133: 'style' is declared but its value is never read.
+src/renderer/src/App.tsx(38,9): error TS6133: 'registry' is declared but its value is never read.
+src/renderer/src/App.tsx(63,11): error TS2322: Type 'string' is not assignable to type 'PaletteMode | undefined'.
+src/renderer/src/components/AppBar.tsx(10,1): error TS6133: 'Brightness4Icon' is declared but its value is never read.
+src/renderer/src/components/AppBar.tsx(11,1): error TS6133: 'Brightness7Icon' is declared but its value is never read.
+src/renderer/src/components/AppBar.tsx(18,10): error TS6133: 'Apps' is declared but its value is never read.
+src/renderer/src/components/AppBar.tsx(30,44): error TS6133: 'colorMode' is declared but its value is never read.
+src/renderer/src/components/AppBar.tsx(40,5): error TS6133: 'settingsOpen' is declared but its value is never read.
+src/renderer/src/components/AppBar.tsx(56,9): error TS6133: 'nav' is declared but its value is never read.
+src/renderer/src/components/AppBar.tsx(57,9): error TS6133: 'theme' is declared but its value is never read.
+src/renderer/src/components/Firmware.tsx(18,1): error TS6133: 'MuiMarkdown' is declared but its value is never read.
+src/renderer/src/components/Firmware.tsx(38,10): error TS6133: 'foundDevice' is declared but its value is never read.
+src/renderer/src/components/Firmware.tsx(38,23): error TS6133: 'setDevice' is declared but its value is never read.
+src/renderer/src/components/Firmware.tsx(42,10): error TS6133: 'versions' is declared but its value is never read.
+src/renderer/src/components/Firmware.tsx(53,27): error TS18047: 'dfu' is possibly 'null'.
+src/renderer/src/components/Firmware.tsx(78,24): error TS2345: Argument of type 'string' is not assignable to parameter of type 'SetStateAction<undefined>'.
+src/renderer/src/components/Firmware.tsx(97,13): error TS18047: 'dfu' is possibly 'null'.
+src/renderer/src/components/Firmware.tsx(164,45): error TS2339: Property 'versions' does not exist on type 'never'.
+src/renderer/src/components/Firmware.tsx(174,67): error TS2339: Property 'body' does not exist on type 'never'.
+src/renderer/src/components/Home.tsx(20,1): error TS6133: 'Settings' is declared but its value is never read.
+src/renderer/src/components/Home.tsx(58,5): error TS6133: 'settingsOpen' is declared but its value is never read.
+src/renderer/src/components/Home.tsx(59,5): error TS6133: 'setSettingsOpen' is declared but its value is never read.
+src/renderer/src/components/Home.tsx(184,21): error TS2740: Type 'MostRxMessage' is missing the following properties from type 'SocketMostMessageRx[]': length, pop, push, concat, and 35 more.
+src/renderer/src/components/Home.tsx(237,12): error TS2741: Property 'fBlock' is missing in type '{}' but required in type 'Props'.
+src/renderer/src/components/JlrSource.tsx(3,10): error TS6133: 'TextField' is declared but its value is never read.
+src/renderer/src/components/JlrSource.tsx(14,20): error TS6133: 'setSourceNr' is declared but its value is never read.
+src/renderer/src/components/JlrSource.tsx(75,9): error TS6133: 'requestSourceConnect' is declared but its value is never read.
+src/renderer/src/components/JlrSource.tsx(88,42): error TS6133: 'i' is declared but its value is never read.
+src/renderer/src/components/ManualMessageAll.tsx(10,1): error TS6133: 'PartialSendMessage' is declared but its value is never read.
+src/renderer/src/components/ManualMessageAll.tsx(67,31): error TS6133: 'data' is declared but its value is never read.
+src/renderer/src/components/ManualMessageAll.tsx(81,29): error TS2345: Argument of type 'number' is not assignable to parameter of type 'never'.
+src/renderer/src/components/ManualMessageAll.tsx(126,47): error TS2554: Expected 0 arguments, but got 1.
+src/renderer/src/components/ManualMessageAll.tsx(212,19): error TS2322: Type 'string' is not assignable to type 'PartialSendMessage'.
+src/renderer/src/components/Messages.tsx(5,10): error TS2724: '"socketmost/dist/modules/Messages"' has no exported member named 'SocketMostMessageRx'. Did you mean 'SourceMostMessage'?
+src/renderer/src/components/Settings.tsx(3,66): error TS6133: 'Typography' is declared but its value is never read.
+src/renderer/src/components/Settings.tsx(5,1): error TS6133: 'Button' is declared but its value is never read.
+src/renderer/src/components/StandaloneSettings.tsx(1,17): error TS6133: 'useEffect' is declared but its value is never read.
+src/renderer/src/components/StandaloneSettings.tsx(1,28): error TS6133: 'useState' is declared but its value is never read.
+src/renderer/src/components/StandaloneSettings.tsx(11,21): error TS6133: 'UsbSettings' is declared but its value is never read.
+src/renderer/src/components/StandaloneSettingsMic.tsx(1,17): error TS6133: 'useEffect' is declared but its value is never read.
+src/renderer/src/components/StandaloneSettingsMic.tsx(1,28): error TS6133: 'useState' is declared but its value is never read.
+src/renderer/src/components/UsbSettings.tsx(6,37): error TS6133: 'reqSettings' is declared but its value is never read.
+src/renderer/src/components/UsbSettings.tsx(15,9): error TS6133: 'updateSettings' is declared but its value is never read.
+src/renderer/src/components/UsbSettings.tsx(40,23): error TS2345: Argument of type 'string | number | boolean | Amplifier | ShutdownMessage' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+src/renderer/src/components/UsbSettings.tsx(190,31): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/renderer/src/components/UsbSettings.tsx(194,26): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/renderer/src/components/UsbSettings.tsx(205,31): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/renderer/src/components/UsbSettings.tsx(209,26): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/renderer/src/ipc.ts(2,3): error TS6133: 'RetrieveAudio' is declared but its value is never read.
+src/renderer/src/store.ts(6,3): error TS2724: '"socketmost/dist/modules/Messages"' has no exported member named 'SocketMostMessageRx'. Did you mean 'SourceMostMessage'?
+src/renderer/src/store.ts(7,3): error TS6133: 'SocketMostSendMessage' is declared but its value is never read.
+src/renderer/src/store.ts(10,1): error TS6133: 'Settings' is declared but its value is never read.
+src/renderer/src/store.ts(11,1): error TS6133: 'usbSettings' is declared but its value is never read.
+src/renderer/src/store.ts(126,56): error TS6133: 'set' is declared but its value is never read.
+src/renderer/src/store.ts(133,3): error TS2322: Type 'never[]' is not assignable to type 'MostRxMessage'.
+  Type 'never[]' is missing the following properties from type 'MostMessage<Buffer>': fBlockID, instanceID, fktID, opType, data
+src/renderer/src/store.ts(140,57): error TS6133: 'set' is declared but its value is never read.
+src/renderer/src/store.ts(148,5): error TS2322: Type '{ version: string; standalone: false; autoShutdown: false; customShutdown: false; auxPower: false; forty8Khz: false; spare3: false; spare4: false; spare5: false; nodeAddressHigh: number; nodeAddressLow: number; ... 5 more ...; microphone: { ...; }; }' is not assignable to type 'UsbSettings'.
+  Object literal may only specify known properties, but 'spare3' does not exist in type 'UsbSettings'. Did you mean to write 'spare4'?
+src/renderer/src/store.ts(184,32): error TS2345: Argument of type '(state: MessageStore) => { messages: any[]; }' is not assignable to parameter of type 'MessageStore | Partial<MessageStore> | ((state: MessageStore) => MessageStore | Partial<MessageStore>)'.
+  Type '(state: MessageStore) => { messages: any[]; }' is not assignable to type '(state: MessageStore) => MessageStore | Partial<MessageStore>'.
+    Type '{ messages: any[]; }' is not assignable to type 'MessageStore | Partial<MessageStore>'.
+      Type '{ messages: any[]; }' is not assignable to type 'Partial<MessageStore>'.
+        Types of property 'messages' are incompatible.
+          Type 'any[]' is not assignable to type 'MostRxMessage'.
+            Type 'any[]' is missing the following properties from type 'MostMessage<Buffer>': fBlockID, instanceID, fktID, opType, data
+src/renderer/src/store.ts(184,82): error TS2339: Property 'slice' does not exist on type 'MostRxMessage'.
+src/renderer/src/store.ts(203,32): error TS2345: Argument of type '(state: MessageStore) => { messages: any[]; }' is not assignable to parameter of type 'MessageStore | Partial<MessageStore> | ((state: MessageStore) => MessageStore | Partial<MessageStore>)'.
+  Type '(state: MessageStore) => { messages: any[]; }' is not assignable to type '(state: MessageStore) => MessageStore | Partial<MessageStore>'.
+    Type '{ messages: any[]; }' is not assignable to type 'MessageStore | Partial<MessageStore>'.
+      Type '{ messages: any[]; }' is not assignable to type 'Partial<MessageStore>'.
+        Types of property 'messages' are incompatible.
+          Type 'any[]' is not assignable to type 'MostRxMessage'.
+src/renderer/src/store.ts(203,82): error TS2339: Property 'slice' does not exist on type 'MostRxMessage'.
+src/renderer/src/store.ts(209,30): error TS2345: Argument of type '(state: MessageStore) => { messages: any[]; }' is not assignable to parameter of type 'MessageStore | Partial<MessageStore> | ((state: MessageStore) => MessageStore | Partial<MessageStore>)'.
+  Type '(state: MessageStore) => { messages: any[]; }' is not assignable to type '(state: MessageStore) => MessageStore | Partial<MessageStore>'.
+    Type '{ messages: any[]; }' is not assignable to type 'MessageStore | Partial<MessageStore>'.
+      Type '{ messages: any[]; }' is not assignable to type 'Partial<MessageStore>'.
+        Types of property 'messages' are incompatible.
+          Type 'any[]' is not assignable to type 'MostRxMessage'.
+src/renderer/src/store.ts(209,80): error TS2339: Property 'slice' does not exist on type 'MostRxMessage'.
+src/resources/GlobalTypes.ts(1,10): error TS2724: '"socketmost/dist/modules/Messages"' has no exported member named 'SocketMostMessageRx'. Did you mean 'SourceMostMessage'?

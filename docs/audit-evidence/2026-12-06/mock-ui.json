@@ -1,0 +1,85 @@
+{
+  "hardwareAccess": false,
+  "result": {
+    "initial": {
+      "text": "MOST EXPLORER\nREQUEST REGISTRY\nALLOCATE\nGET SOURCE\nBEGIN LOGGING\nBEGIN DATA LOGGING\nLog File Name\nLog File Name\nFBlock ID\nFBlock ID\n\nFBlockID: \n\n22\n\nInstanceID: \n\n05\n\nFktID: \n\n00\n\nOpType: \n\n0c\n\nSourceAddress: \n\n0186\n\nData: \n\n0001",
+      "buttons": [
+        {
+          "text": "",
+          "title": "",
+          "label": null
+        },
+        {
+          "text": "",
+          "title": "",
+          "label": "Debug"
+        },
+        {
+          "text": "",
+          "title": "",
+          "label": null
+        },
+        {
+          "text": "",
+          "title": "",
+          "label": null
+        },
+        {
+          "text": "",
+          "title": "",
+          "label": null
+        },
+        {
+          "text": "",
+          "title": "",
+          "label": "Force switch"
+        },
+        {
+          "text": "",
+          "title": "",
+          "label": null
+        },
+        {
+          "text": "",
+          "title": "",
+          "label": null
+        },
+        {
+          "text": "",
+          "title": "",
+          "label": null
+        },
+        {
+          "text": "REQUEST REGISTRY",
+          "title": "",
+          "label": null
+        },
+        {
+          "text": "ALLOCATE",
+          "title": "",
+          "label": null
+        },
+        {
+          "text": "GET SOURCE",
+          "title": "",
+          "label": null
+        },
+        {
+          "text": "BEGIN LOGGING",
+          "title": "",
+          "label": null
+        },
+        {
+          "text": "BEGIN DATA LOGGING",
+          "title": "",
+          "label": null
+        }
+      ]
+    },
+    "routeAfterNav": "#/MostExplorer",
+    "textAfterNav": "MOST EXPLORER"
+  },
+  "errors": [
+    "%cElectron Security Warning (Insecure Content-Security-Policy) font-weight: bold; This renderer process has either no Content Security\n  Policy set or a policy with \"unsafe-eval\" enabled. This exposes users of\n  this app to unnecessary security risks.\n\nFor more information and help, consult\nhttps://electronjs.org/docs/tutorial/security.\nThis warning will not show up\nonce the app is packaged."
+  ]
+}

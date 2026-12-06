@@ -1,0 +1,27 @@
+
+> most-explorer@3.0.0-beta.3 typecheck:node
+> tsc --noEmit -p tsconfig.node.json --composite false
+
+src/main/index.ts(18,1): error TS6133: 'JlrAudioControl' is declared but its value is never read.
+src/main/index.ts(26,3): error TS2322: Type '{ autoShutdown: boolean; groupAddress: number; ip: string; jlrSwitching: boolean; manualIp: false; nodeAddressHigh: number; nodeAddressLow: number; usb: false; }' is not assignable to type 'Settings'.
+  Object literal may only specify known properties, and 'autoShutdown' does not exist in type 'Settings'.
+src/main/index.ts(238,9): error TS2551: Property 'saveSettings' does not exist on type 'Most | UsbMost'. Did you mean 'settings'?
+  Property 'saveSettings' does not exist on type 'Most'.
+src/main/Most.ts(6,3): error TS2724: '"socketmost/dist/modules/Messages"' has no exported member named 'SocketMostMessageRx'. Did you mean 'SourceMostMessage'?
+src/main/Most.ts(23,3): error TS2564: Property 'dgram' has no initializer and is not definitely assigned in the constructor.
+src/main/parsers/JlrTouch.ts(4,3): error TS6133: 'DeallocResult' is declared but its value is never read.
+src/main/parsers/JlrTouch.ts(7,3): error TS2724: '"socketmost/dist/modules/Messages"' has no exported member named 'SocketMostMessageRx'. Did you mean 'SourceMostMessage'?
+src/main/UsbMost.ts(26,3): error TS2564: Property 'audio' has no initializer and is not definitely assigned in the constructor.
+src/main/UsbMost.ts(102,13): error TS6133: 'connectionLabel' is declared but its value is never read.
+src/main/UsbMost.ts(112,10): error TS6133: 'data' is declared but its value is never read.
+src/main/UsbMost.ts(117,17): error TS6133: 'data' is declared but its value is never read.
+src/main/UsbMost.ts(127,20): error TS6133: 'data' is declared but its value is never read.
+src/main/utils/ErrorParser.ts(2,10): error TS2724: '"socketmost/dist/modules/Messages"' has no exported member named 'SocketMostMessageRx'. Did you mean 'SourceMostMessage'?
+src/main/utils/jlrSwitching/JlrMain.ts(46,12): error TS6133: 'data' is declared but its value is never read.
+src/main/utils/jlrSwitching/JlrMain.ts(48,16): error TS6133: 'data' is declared but its value is never read.
+src/main/utils/jlrSwitching/JlrMain.ts(58,9): error TS6133: 'messageOut' is declared but its value is never read.
+src/main/utils/jlrSwitching/JlrMain.ts(70,9): error TS6133: 'message' is declared but its value is never read.
+src/main/utils/MessageParser.ts(3,10): error TS2724: '"socketmost/dist/modules/Messages"' has no exported member named 'SocketMostMessageRx'. Did you mean 'SourceMostMessage'?
+src/preload/index.ts(41,77): error TS2345: Argument of type 'UsbSettings' is not assignable to parameter of type '(event: IpcRendererEvent, ...args: any[]) => void'.
+  Type 'UsbSettings' provides no match for the signature '(event: IpcRendererEvent, ...args: any[]): void'.
+src/resources/GlobalTypes.ts(1,10): error TS2724: '"socketmost/dist/modules/Messages"' has no exported member named 'SocketMostMessageRx'. Did you mean 'SourceMostMessage'?
