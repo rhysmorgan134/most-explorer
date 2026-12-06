@@ -1,3 +1,4 @@
+import { GithubFirmware } from './github-download'
 import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
@@ -16,6 +17,8 @@ import { SourceRecord } from './parsers/JlrTouch'
 import { Settings } from './Types'
 import { _ } from 'lodash'
 import { JlrAudioControl } from 'socketmost'
+
+const githubFirmware = new GithubFirmware()
 
 let most: Most | UsbMost | undefined = undefined
 let mainWindow: BrowserWindow
@@ -156,6 +159,23 @@ app.whenReady().then(() => {
   } else {
     most = new Most(mainWindow, config)
   }
+
+  const guardFirmware = (event: Electron.IpcMainInvokeEvent): void => {
+    if (
+      event.sender !== mainWindow.webContents ||
+      event.senderFrame !== mainWindow.webContents.mainFrame
+    ) {
+      throw new Error('Untrusted firmware request')
+    }
+  }
+  ipcMain.handle('firmware:releases', (event) => {
+    guardFirmware(event)
+    return githubFirmware.releases()
+  })
+  ipcMain.handle('firmware:download', (event, url: unknown) => {
+    guardFirmware(event)
+    return githubFirmware.download(url)
+  })
 
   ipcMain.handle('requestRegistry', getRegistry)
   ipcMain.handle('getSource', getSource)

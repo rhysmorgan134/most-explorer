@@ -15,9 +15,7 @@ import usbDfuDevice from './usbDfuDevice'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Markdown from 'react-markdown'
-import MuiMarkdown from 'mui-markdown'
-
-let dfu = null
+import type { FirmwareRelease } from '../../../shared/firmware'
 
 function LinearProgressWithLabel(props: LinearProgressProps & { value: number }) {
   return (
@@ -35,47 +33,53 @@ function LinearProgressWithLabel(props: LinearProgressProps & { value: number })
 }
 
 const Firmware: React.FC = () => {
-  const [foundDevice, setDevice] = React.useState(null)
   const [serialNumber, setSerialNumber] = React.useState('')
-  const [releases, setReleases] = React.useState({})
-  const [selectedRelease, setSelectedRelease] = React.useState()
-  const [versions, setVersions] = React.useState([])
+  const [releases, setReleases] = React.useState<FirmwareRelease[]>([])
+  const [selectedRelease, setSelectedRelease] = React.useState('')
   const [selectedVersion, setSelectedVersion] = React.useState('')
   const [status, setStatus] = React.useState('Idle')
   const [percentDone, setPercentDone] = React.useState(0)
+  const [busy, setBusy] = React.useState(false)
+  const [error, setError] = React.useState('')
+  const dfu = React.useRef<usbDfuDevice | null>(null)
+  const release = releases.find((item) => item.tag === selectedRelease)
 
   useEffect(() => {
-    dfu = new usbDfuDevice(dfuStatusHandler, dfuProgressHandler, dfuuDisconnectHandler)
-    getVersions()
+    dfu.current = new usbDfuDevice(dfuStatusHandler, dfuProgressHandler, dfuuDisconnectHandler)
+    void getVersions()
   }, [])
 
   const selectDevice = async () => {
-    setSerialNumber(await dfu.connect())
+    setBusy(true)
+    setError('')
+    try {
+      if (!dfu.current) throw new Error('Updater is not ready')
+      setSerialNumber(String((await dfu.current.connect()) ?? ''))
+    } catch (error) {
+      setError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setBusy(false)
+    }
   }
 
   const getVersions = async () => {
-    const url = 'https://api.github.com/repos/rhysmorgan134/pimost-usb/releases'
-    const reponse = await fetch(url)
-    const json = await reponse.json()
-    const out = {}
-    const tempVersions = []
-    json.forEach((release) => {
-      out[release.tag_name] = {
-        body: release.body,
-        versions: release.assets.map((e) => {
-          return {
-            name: e.name,
-            url: 'https://api.cors.lol/?url=' + e.browser_download_url
-          }
-        })
-      }
-    })
-    setVersions(tempVersions)
-    setReleases(out)
+    setBusy(true)
+    setError('')
+    setSelectedRelease('')
+    setSelectedVersion('')
+    setReleases([])
+    try {
+      setReleases(await window.api.firmware.releases())
+    } catch (error) {
+      setError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setBusy(false)
+    }
   }
 
   const handleReleaseChange = (event: SelectChangeEvent) => {
     setSelectedRelease(event.target.value as string)
+    setSelectedVersion('')
   }
 
   const handleVersionChange = (event: SelectChangeEvent) => {
@@ -84,31 +88,36 @@ const Firmware: React.FC = () => {
   }
 
   const startUpdate = async () => {
-    const response = await fetch(selectedVersion, { mode: 'cors' })
-    console.log(selectedVersion)
-    if (!response.ok) {
-      console.log(response)
-      throw 'Error: ' + response.status + ' ' + response.statusText
-    }
-    console.log(response)
-    const fileArr = await response.arrayBuffer()
-    console.log(fileArr)
+    let updateStarted = false
+    setBusy(true)
+    setError('')
     try {
-      await dfu.runUpdateSequence(fileArr, 102400, 2048)
-    } catch (e) {
-      setStatus('Idle')
-      alert(e)
+      if (!dfu.current || !release?.assets.some((asset) => asset.url === selectedVersion)) {
+        throw new Error('Select a firmware image from the current release')
+      }
+      setStatus('Downloading firmware')
+      const bytes = await window.api.firmware.download(selectedVersion)
+      // This is the original updater's capacity; reject before it starts erasing.
+      if (!bytes.length || Math.ceil(bytes.length / 2048) * 2048 > 102400) {
+        throw new Error('Firmware image exceeds this updater’s 100 KiB application capacity')
+      }
+      updateStarted = true
+      await dfu.current.runUpdateSequence(new Uint8Array(bytes).buffer, 102400, 2048)
+      alert('done')
+    } catch (error) {
+      setStatus(updateStarted ? 'Idle' : status)
+      setError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setBusy(false)
     }
-
-    alert('done')
   }
 
-  const dfuStatusHandler = (status) => {
+  const dfuStatusHandler = (status: string) => {
     setStatus(status)
     console.log('status ' + status)
   }
 
-  const dfuProgressHandler = (progress) => {
+  const dfuProgressHandler = (progress: number) => {
     console.log('progress' + progress)
     setPercentDone(progress)
   }
@@ -119,10 +128,19 @@ const Firmware: React.FC = () => {
 
   return (
     <Box sx={{ minHeight: '50%' }}>
+      {error && (
+        <Typography color="error" role="alert">
+          {error}
+        </Typography>
+      )}
+      {busy && status !== 'Downloading firmware' && <Typography>Working…</Typography>}
       <Grid container spacing={2} sx={{ minHeight: '100%' }}>
         <Grid xs={4} sx={{ flexDirection: 'column' }}>
-          <Button variant={'contained'} onClick={selectDevice}>
+          <Button variant={'contained'} onClick={selectDevice} disabled={busy}>
             connect
+          </Button>
+          <Button onClick={() => void getVersions()} disabled={busy}>
+            Reload releases
           </Button>
         </Grid>
         <Grid xs={4}>
@@ -137,13 +155,14 @@ const Firmware: React.FC = () => {
             <Select
               labelId="pimost-release-label"
               id="pimost-release"
-              value={selectedRelease ?? ''}
+              value={selectedRelease}
+              disabled={busy}
               label="Release"
               onChange={handleReleaseChange}
             >
-              {Object.keys(releases).map((v) => (
-                <MenuItem key={v} value={v}>
-                  {v}
+              {releases.map((v) => (
+                <MenuItem key={v.tag} value={v.tag}>
+                  {v.tag}
                 </MenuItem>
               ))}
             </Select>
@@ -154,14 +173,14 @@ const Firmware: React.FC = () => {
             <InputLabel id="pimost-release-label">version</InputLabel>
             <Select
               labelId="pimost-release-label"
-              disabled={selectedRelease ? false : true}
+              disabled={busy || !release}
               id="pimost-release"
               value={selectedVersion ?? ''}
               label="Release"
               onChange={handleVersionChange}
             >
-              {selectedRelease
-                ? releases[selectedRelease].versions.map((v) => (
+              {release
+                ? release.assets.map((v) => (
                     <MenuItem key={v.name} value={v.url}>
                       {v.name}
                     </MenuItem>
@@ -170,14 +189,12 @@ const Firmware: React.FC = () => {
             </Select>
           </FormControl>
         </Grid>
-        <Grid xs={12}>
-          {selectedRelease ? <Markdown>{releases[selectedRelease].body}</Markdown> : <></>}
-        </Grid>
+        <Grid xs={12}>{release ? <Markdown>{release.body}</Markdown> : <></>}</Grid>
         <Grid xs={12}>
           <Button
             onClick={startUpdate}
             variant={'contained'}
-            disabled={selectedVersion && status === 'Connected' ? false : true}
+            disabled={busy || !selectedVersion || status !== 'Connected'}
           >
             Flash
           </Button>

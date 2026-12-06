@@ -1,3 +1,4 @@
+import type { FirmwareApi } from '../shared/firmware'
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import {
@@ -11,7 +12,11 @@ import { SourceRecord } from '../main/parsers/JlrTouch'
 import { Settings } from '../main/Types'
 
 // Custom APIs for renderer
-const api = {}
+const firmware: FirmwareApi = {
+  releases: () => ipcRenderer.invoke('firmware:releases'),
+  download: (url) => ipcRenderer.invoke('firmware:download', url)
+}
+const api = { firmware }
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise
 // just add to the DOM global.
