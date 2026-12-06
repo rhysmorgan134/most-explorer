@@ -1,5 +1,6 @@
 import EventEmitter from 'events'
-import { SocketMostUsb } from 'socketmost'
+import 'socketmost/dist/log'
+import { SocketMostUsb } from 'socketmost/dist/client/SocketMost-usb'
 import { BrowserWindow } from 'electron'
 import { ErrorParser } from './utils/ErrorParser'
 import { Parser } from './utils/MessageParser'

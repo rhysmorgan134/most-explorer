@@ -1,0 +1,26 @@
+name: Check MOST Explorer
+on:
+  push:
+    branches: [main, usb, 'codex/releases-and-manual']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:downloads
+      - run: npm run test:release
+      - run: npm run build:bundle
+      - run: node node_modules/electron/install.js
+      - run: npm run release:native
+      - run: xvfb-run -a npm run release:smoke
