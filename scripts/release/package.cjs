@@ -1,7 +1,7 @@
 const { spawnSync } = require('node:child_process')
 const { existsSync } = require('node:fs')
 const { resolve, join } = require('node:path')
-const { checksums } = require('./artifacts.cjs')
+const { checksums, artifactNames } = require('./artifacts.cjs')
 const { releaseVersion } = require('./version.cjs')
 async function main() {
   const [platform, arch] = process.argv.slice(2)
@@ -56,9 +56,20 @@ async function main() {
     MOST_EXPLORER_ASAR: asar
   }
   run('scripts/release/native-check.cjs', [], env)
-  run('scripts/release/smoke.cjs', [], env)
   const version = require(resolve('package.json')).version
   releaseVersion('v' + version)
+  // On Linux, exercise the shipped AppImage launcher too, including its FUSE runtime.
+  const smokeEnv =
+    platform === 'linux'
+      ? {
+          ...env,
+          MOST_EXPLORER_EXECUTABLE: resolve(
+            'dist',
+            artifactNames(require('node:fs').readdirSync('dist'), platform, arch, version)[0]
+          )
+        }
+      : env
+  run('scripts/release/smoke.cjs', [], smokeEnv)
   console.log('Release files:', await checksums(resolve('dist'), platform, arch, version))
 }
 main().catch((e) => {

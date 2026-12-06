@@ -23,7 +23,7 @@ Use 64-bit Raspberry Pi OS/Debian (`uname -m` must return `aarch64`). Install th
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends \
   git curl python3 xvfb xauth libgtk-3-0 libnss3 libgbm1 \
-  libasound2 libatk-bridge2.0-0 libudev1
+  libasound2 libatk-bridge2.0-0 libudev1 libfuse2
 ```
 
 The workflow installs its pinned Node 22.12.0 using setup-node. Dependency lifecycle scripts are skipped; the matching Electron binary is installed explicitly, and desktop USB uses SerialPort N-API prebuilds. Linux-only SocketMost HAT modules are excluded rather than compiled for Windows/Mac.
@@ -52,6 +52,8 @@ sudo ./svc.sh status
 ```
 
 The hosted Ubuntu test configures Electron’s setuid sandbox helper in its disposable runner before launch; it does not disable Chromium sandboxing. The Pi supports unprivileged user namespaces.
+
+The Pi package check launches the actual AppImage under Xvfb, including its FUSE runtime. `libfuse2` is the Debian 12/Bookworm compatibility library; newer distributions may name it `libfuse2t64`.
 
 Build smoke tests explicitly disable board/network transports. No physical board, MOST ring, programmer or EEPROM access is needed for CI. Ordinary application startup retains the original driver's normal behaviour; the flag is solely for release validation.
 
