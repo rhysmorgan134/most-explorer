@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import Grid from '@mui/material/Unstable_Grid2'
-import { Chip, FormControlLabel, Switch, TextField } from '@mui/material'
+import { Chip, FormControlLabel, Switch, TextField, Typography } from '@mui/material'
 import { UsbSettings } from 'socketmost/dist/modules/Messages'
 import Button from '@mui/material/Button'
 import { bootToDFU, getUsbSettings, reqSettings, sendToDongle } from '../ipc'
@@ -12,8 +12,8 @@ const UsbSettingsPage: React.FC = () => {
   const [settingsReceived, setSettingsRecevied] = React.useState(false)
   const [usbSettings] = useUsbSettings((state) => [state.usbSettings])
   const [tempSettings, setTempSettings] = React.useState<UsbSettings>({} as UsbSettings)
-  const updateSettings = (key, value) => {
-    setTempSettings({ ...tempSettings, [key]: value })
+  const updateSettings = <K extends keyof UsbSettings>(key: K, value: UsbSettings[K]): void => {
+    setTempSettings((current) => ({ ...current, [key]: value }))
   }
 
   useEffect(() => {
@@ -155,19 +155,29 @@ const UsbSettingsPage: React.FC = () => {
               label={'Aux Power'}
             />
           </Grid>
-          <Grid xs={4} sx={{ display: 'none', justifyContent: 'center' }}>
-            <FormControlLabel
-              control={
-                <Switch
-                  id="48Khz"
-                  checked={tempSettings.forty8Khz ? true : false}
-                  onChange={(event: React.ChangeEvent<HTMLInputElement>): void => {
-                    updateUsbSettings('forty8Khz', event.target.checked ? 1 : 0)
-                  }}
-                />
-              }
-              label={'48Khz'}
-            />
+          <Grid xs={12}>
+            <TextField
+              id="audioSampleRate"
+              label="Audio sample rate"
+              select
+              fullWidth
+              SelectProps={{ native: true }}
+              value={tempSettings.forty8Khz ? '48000' : '44100'}
+              helperText="Match the MOST network rate. Save with Send To Dongle, then restart the board to apply."
+              onChange={(event: React.ChangeEvent<HTMLInputElement>): void => {
+                const rate = event.target.value
+                if (rate === '48000' || rate === '44100') {
+                  updateSettings('forty8Khz', rate === '48000')
+                }
+              }}
+            >
+              <option value="48000">48 kHz</option>
+              <option value="44100">44.1 kHz</option>
+            </TextField>
+            <Typography variant="caption" color="text.secondary">
+              Requires selectable-rate V2 firmware (v0.1.2). Older fixed-rate firmware ignores this
+              setting; use its matching 44.1 or 48 kHz image.
+            </Typography>
           </Grid>
           <Grid xs={4} sx={{ display: 'flex', justifyContent: 'center' }}>
             <FormControlLabel

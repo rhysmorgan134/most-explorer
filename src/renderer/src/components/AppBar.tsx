@@ -106,7 +106,12 @@ const ResponsiveAppBar: React.FC<Props> = ({ colorMode }) => {
             </IconButton>
           </Box>
           <Box>
-            <IconButton sx={{ ml: 1 }} onClick={(): void => setSettingsOpen(true)} color="inherit">
+            <IconButton
+              aria-label="Settings"
+              sx={{ ml: 1 }}
+              onClick={(): void => setSettingsOpen(true)}
+              color="inherit"
+            >
               <SettingsIcon />
             </IconButton>
           </Box>

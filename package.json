@@ -1,6 +1,6 @@
 {
   "name": "most-explorer",
-  "version": "3.0.0-beta.3",
+  "version": "3.0.0-beta.5",
   "description": "MOST Explorer for PiMost USB research and development",
   "main": "./out/main/index.js",
   "author": "Rhys Morgan",
@@ -24,7 +24,8 @@
     "test:release": "node scripts/release/check.test.cjs",
     "release:native": "node scripts/release/native-check.cjs",
     "release:smoke": "node scripts/release/smoke.cjs",
-    "release:package": "node scripts/release/package.cjs"
+    "release:package": "node scripts/release/package.cjs",
+    "test:settings": "node tools/settings/check-ui.cjs"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^2.0.0",

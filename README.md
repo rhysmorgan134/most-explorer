@@ -23,7 +23,7 @@ This repository contains the original Electron application. It is separate from 
 
 ## Download and install
 
-Download a complete application from [GitHub Releases](https://github.com/rhysmorgan134/most-explorer/releases). A release is published after every platform build and its hardware-free package checks pass. Prerelease tags such as `v3.0.0-beta.4` are marked as prereleases.
+Download a complete application from [GitHub Releases](https://github.com/rhysmorgan134/most-explorer/releases). A release is published after every platform build and its hardware-free package checks pass. Prerelease tags such as `v3.0.0-beta.5` are marked as prereleases.
 
 | Computer | Release file | Installation |
 | --- | --- | --- |
@@ -129,7 +129,9 @@ Open **Settings → USB** and wait for the firmware settings version to appear. 
 
 Press **Send To Dongle** to write the board settings. This is a persistent EEPROM write. This original screen does not have verified-save/readback reporting: close/reopen the settings or reconnect and inspect the returned values, then separately verify persistence across a power cycle when appropriate. The driver is legacy; record your original values before changing them.
 
-The hidden sample-rate setting does **not** convert audio between rates. Choose firmware matching the actual network audio rate.
+**Audio sample rate:** choose **48 kHz** or **44.1 kHz** to match the MOST network. Press **Send To Dongle**, then restart the board to apply the saved selection. Changing the dropdown alone does not write settings or switch the active audio stream.
+
+This requires the selectable-rate V2 firmware, **v0.1.2**. Older fixed-rate builds ignore the flag and still require their matching 44.1/48 kHz image. This setting does not change the network master's rate or perform resampling. Check existing boards' saved values before upgrading because the flag was previously unused by the audio path. See the [firmware release notes](docs/releases/pimost-v0.1.2.md).
 
 ## Audio experiments
 
@@ -176,6 +178,7 @@ node node_modules/electron/install.js
 npm run test:downloads
 npm run test:release
 npm run build:bundle
+npm run test:settings
 npm start
 ```
 
@@ -201,8 +204,8 @@ See [release and Pi-runner setup](docs/RELEASING.md). The folder `most-explorer-
 Push a version tag from the intended tested USB-release commit containing these workflow files:
 
 ```sh
-git tag v3.0.0-beta.4
-git push origin v3.0.0-beta.4
+git tag v3.0.0-beta.5
+git push origin v3.0.0-beta.5
 ```
 
 Use a fresh version that is not already published. All four builds must pass before a complete GitHub release is published. Existing published releases are not overwritten. App packages are not npm packages, and the desktop app does not automatically install its own updates.

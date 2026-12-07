@@ -27,6 +27,7 @@ async function main() {
   }
   run('node_modules/electron-vite/bin/electron-vite.js', ['build'])
   run('scripts/release/native-check.cjs')
+  run('tools/settings/check-ui.cjs')
   run('node_modules/electron-builder/cli.js', [
     `--${platform}`,
     ...(platform === 'mac' ? ['dmg', 'zip'] : [platform === 'win' ? 'nsis' : 'AppImage']),
