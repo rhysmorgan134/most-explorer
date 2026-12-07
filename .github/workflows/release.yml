@@ -1,0 +1,174 @@
+name: Build and publish MOST Explorer
+on:
+  push:
+    tags: ['v[0-9]*']
+    branches: [main, usb, 'codex/releases-and-manual']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag, for example v3.0.0-beta.5
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: most-explorer-release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      publish: ${{ steps.version.outputs.publish }}
+      version: ${{ steps.commit.outputs.version }}
+      prerelease: ${{ steps.commit.outputs.prerelease }}
+      commit: ${{ steps.commit.outputs.sha }}
+    steps:
+      - name: Validate tag before checkout
+        id: version
+        env:
+          REQUESTED_TAG: ${{ github.event.inputs.tag }}
+          SOURCE_REF: ${{ github.ref }}
+          SOURCE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const tag = process.env.REQUESTED_TAG || (process.env.SOURCE_REF.startsWith('refs/tags/') ? process.env.SOURCE_REF.slice(10) : '');
+          if (!tag) {
+            if (!/^[a-f0-9]{40}$/.test(process.env.SOURCE_SHA)) throw new Error('Invalid source commit');
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `ref=${process.env.SOURCE_SHA}\npublish=false\n`);
+            process.exit(0);
+          }
+          if (!/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:[0-9A-Za-z-]+\.)*[0-9A-Za-z-]+)?$/.test(tag) || /\s/.test(tag) || tag.length > 100) throw new Error('Invalid version tag');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `tag=${tag}\nref=${tag}\npublish=true\nversion=${tag.slice(1)}\nprerelease=${tag.includes('-')}\n`);
+          JS
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.version.outputs.ref }}
+          persist-credentials: false
+      - name: Verify SemVer and pin the exact commit
+        id: commit
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const { releaseVersion } = require('./scripts/release/version.cjs');
+          const tag = process.env.RELEASE_TAG || `v${require('./package.json').version}`;
+          const { version, prerelease } = releaseVersion(tag);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\nprerelease=${prerelease}\n`);
+          JS
+          echo "sha=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
+  package:
+    name: ${{ matrix.name }}
+    needs: resolve
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            runner: '["windows-2025"]'
+            platform: win
+            arch: x64
+          - name: macOS Intel
+            runner: '["macos-15-intel"]'
+            platform: mac
+            arch: x64
+          - name: macOS Apple silicon
+            runner: '["macos-15"]'
+            platform: mac
+            arch: arm64
+          - name: Raspberry Pi ARM64
+            runner: '["self-hosted","linux","ARM64","most-explorer-builder"]'
+            platform: linux
+            arch: arm64
+    runs-on: ${{ fromJSON(matrix.runner) }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      RELEASE_VERSION: ${{ needs.resolve.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.commit }}
+          persist-credentials: false
+          clean: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+          cache: npm
+      - name: Install locked dependencies without host/HAT compilation
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install matching Electron runtime
+        run: node node_modules/electron/install.js
+      - run: npm run test:downloads
+      - run: npm run test:release
+      - name: Apply the release tag version
+        shell: bash
+        run: npm version --no-git-tag-version --allow-same-version --ignore-scripts "${RELEASE_VERSION}"
+      - name: Package and test native desktop build
+        if: runner.os != 'Linux'
+        env:
+          TARGET_PLATFORM: ${{ matrix.platform }}
+          TARGET_ARCH: ${{ matrix.arch }}
+        shell: bash
+        run: npm run release:package -- "${TARGET_PLATFORM}" "${TARGET_ARCH}"
+      - name: Package and test Pi AppImage without accessing hardware
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run release:package -- linux arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: most-explorer-${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            dist/*-setup.exe
+            dist/*.dmg
+            dist/*.zip
+            dist/*.AppImage
+            dist/SHA256SUMS-*.txt
+          if-no-files-found: error
+          retention-days: 14
+  publish:
+    needs: [resolve, package]
+    if: needs.resolve.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: most-explorer-*
+          path: release-assets
+          merge-multiple: true
+      - name: Publish only after every platform passes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.resolve.outputs.commit }}
+          IS_PRERELEASE: ${{ needs.resolve.outputs.prerelease }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # A moved tag must not publish binaries from an earlier commit.
+          actual=$(gh api "repos/${GH_REPO}/git/ref/tags/${RELEASE_TAG}" --jq '.object.sha')
+          kind=$(gh api "repos/${GH_REPO}/git/ref/tags/${RELEASE_TAG}" --jq '.object.type')
+          for i in 1 2 3 4; do
+            [[ "${kind}" != "tag" ]] && break
+            object=$(gh api "repos/${GH_REPO}/git/tags/${actual}")
+            actual=$(jq -r '.object.sha' <<< "${object}")
+            kind=$(jq -r '.object.type' <<< "${object}")
+          done
+          [[ "${kind}" == "commit" && "${actual}" == "${RELEASE_COMMIT}" ]] || { echo 'Release tag moved during build'; exit 1; }
+          if gh release view "${RELEASE_TAG}" --json isDraft > release.json 2>/dev/null; then
+            [[ "$(jq -r .isDraft release.json)" == true ]] || { echo 'Release already published; use a new version instead of replacing downloads'; exit 1; }
+          else
+            flags=()
+            [[ "${IS_PRERELEASE}" == true ]] && flags+=(--prerelease)
+            gh release create "${RELEASE_TAG}" --verify-tag --draft --generate-notes --title "MOST Explorer ${RELEASE_TAG}" "${flags[@]}"
+          fi
+          for file in release-assets/SHA256SUMS-*.txt; do (cd release-assets && sha256sum --check "$(basename "${file}")"); done
+          gh release upload "${RELEASE_TAG}" release-assets/* --clobber
+          # Published releases appear only once all assets have uploaded successfully.
+          gh release edit "${RELEASE_TAG}" --draft=false --prerelease="${IS_PRERELEASE}"

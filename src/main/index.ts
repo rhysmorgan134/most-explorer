@@ -1,3 +1,4 @@
+import { GithubFirmware } from './github-download'
 import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
@@ -16,6 +17,15 @@ import { SourceRecord } from './parsers/JlrTouch'
 import { Settings } from './Types'
 import { _ } from 'lodash'
 import { JlrAudioControl } from 'socketmost'
+
+const githubFirmware = new GithubFirmware()
+
+const releaseSmoke = process.argv.includes('--release-smoke-test')
+if (releaseSmoke) {
+  const smokePath = join(app.getPath('temp'), `most-explorer-smoke-${process.pid}`)
+  fs.mkdirSync(smokePath, { recursive: true })
+  app.setPath('userData', smokePath)
+}
 
 let most: Most | UsbMost | undefined = undefined
 let mainWindow: BrowserWindow
@@ -87,15 +97,15 @@ function createWindow(): void {
   })
 
   mainWindow.on('ready-to-show', () => {
-    mainWindow.show()
+    if (!releaseSmoke) mainWindow.show()
   })
 
   mainWindow.webContents.session.setPermissionCheckHandler(() => {
-    return true
+    return !releaseSmoke
   })
 
   mainWindow.webContents.session.setDevicePermissionHandler((details) => {
-    if (details.device.vendorId === 0x0483) {
+    if (!releaseSmoke && details.device.vendorId === 0x0483) {
       return true
     } else {
       return false
@@ -104,6 +114,10 @@ function createWindow(): void {
 
   mainWindow.webContents.session.on('select-usb-device', (event, details, callback) => {
     event.preventDefault()
+    if (releaseSmoke) {
+      callback()
+      return
+    }
     const selectedDevice = details.deviceList.find((device) => {
       return device.vendorId === 0x0483
     })
@@ -132,7 +146,7 @@ function createWindow(): void {
 app.whenReady().then(() => {
   // Set app user model id for windows
 
-  electronApp.setAppUserModelId('com.electron')
+  electronApp.setAppUserModelId('com.moderndaymods.mostexplorer')
 
   // Default open or close DevTools by F12 in development
   // and ignore CommandOrControl + R in production.
@@ -142,6 +156,33 @@ app.whenReady().then(() => {
   })
 
   createWindow()
+  if (releaseSmoke) {
+    const deadline = setTimeout(() => {
+      console.error('Release renderer smoke test timed out')
+      app.exit(1)
+    }, 30000)
+    mainWindow.webContents.once('did-finish-load', () => {
+      setTimeout(async () => {
+        try {
+          const result = await mainWindow.webContents.executeJavaScript(`({
+            rendered: !!document.getElementById('root')?.textContent?.trim(),
+            firmware: typeof window.api?.firmware?.download === 'function',
+            controls: typeof window.most?.requestRegistry === 'function',
+            nodeIsolated: typeof window.require === 'undefined'
+          })`)
+          if (!result.rendered || !result.firmware || !result.controls || !result.nodeIsolated)
+            throw new Error(JSON.stringify(result))
+          console.log('MOST_EXPLORER_SMOKE_OK: renderer/preload ready; no hardware opened')
+          clearTimeout(deadline)
+          app.exit(0)
+        } catch (error) {
+          console.error(error)
+          clearTimeout(deadline)
+          app.exit(1)
+        }
+      }, 1500)
+    })
+  }
 
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the
@@ -149,13 +190,32 @@ app.whenReady().then(() => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
 
-  if (true) {
+  if (releaseSmoke) {
+    console.log('Release smoke test: all board/network transports disabled')
+  } else if (true) {
     //config.usb) {
     console.log('creating usb')
     most = new UsbMost(mainWindow)
   } else {
     most = new Most(mainWindow, config)
   }
+
+  const guardFirmware = (event: Electron.IpcMainInvokeEvent): void => {
+    if (
+      event.sender !== mainWindow.webContents ||
+      event.senderFrame !== mainWindow.webContents.mainFrame
+    ) {
+      throw new Error('Untrusted firmware request')
+    }
+  }
+  ipcMain.handle('firmware:releases', (event) => {
+    guardFirmware(event)
+    return githubFirmware.releases()
+  })
+  ipcMain.handle('firmware:download', (event, url: unknown) => {
+    guardFirmware(event)
+    return githubFirmware.download(url)
+  })
 
   ipcMain.handle('requestRegistry', getRegistry)
   ipcMain.handle('getSource', getSource)
@@ -223,7 +283,7 @@ const forceSwitch = (): void => {
 }
 
 const getAppStatus = (): void => {
-  mainWindow?.webContents.send('appStatus', most!.appState)
+  mainWindow?.webContents.send('appStatus', most?.appState ?? 1)
 }
 
 const getUsbSettings = (): void => {

@@ -1,43 +1,45 @@
-appId: com.electron.app
+appId: com.moderndaymods.mostexplorer
 productName: most-explorer
 directories:
   buildResources: build
+  output: dist
 files:
-  - '!**/.vscode/*'
-  - '!src/*'
-  - '!electron.vite.config.{js,ts,mjs,cjs}'
-  - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
-  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
-  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - out/**/*
+  - package.json
+  - DISCLAIMER.md
+  - '!node_modules/{onoff,epoll,spi-device,unix-dgram}/**/*'
+  - '!node_modules/@serialport/bindings-cpp/build/**'
 asarUnpack:
   - resources/**
+  - node_modules/@serialport/bindings-cpp/prebuilds/**
 win:
   executableName: most-explorer
+  target: nsis
 nsis:
-  artifactName: ${name}-${version}-setup.${ext}
+  artifactName: ${name}-${version}-windows-${arch}-setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
 mac:
+  target: [dmg, zip]
+  artifactName: ${name}-${version}-mac-${arch}.${ext}
   entitlementsInherit: build/entitlements.mac.plist
-  extendInfo:
-    - NSCameraUsageDescription: Application requests access to the device's camera.
-    - NSMicrophoneUsageDescription: Application requests access to the device's microphone.
-    - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
-    - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
   notarize: false
+  category: public.app-category.developer-tools
+  extendInfo:
+    NSMicrophoneUsageDescription: Allow microphone access for PiMost audio experiments.
 dmg:
-  artifactName: ${name}-${version}-MacOs-${arch}.${ext}
+  artifactName: ${name}-${version}-mac-${arch}.${ext}
 linux:
-  target:
-    - AppImage
-    - snap
-    - deb
-  maintainer: electronjs.org
-  category: Utility
+  target: AppImage
+  maintainer: Rhys Morgan
+  category: Development
 appImage:
-  artifactName: ${name}-${version}-${arch}.${ext}
-npmRebuild: true
+  artifactName: ${name}-${version}-linux-${arch}.${ext}
+# The desktop USB path uses SerialPort's portable N-API prebuilds. Do not
+# compile the unrelated Linux-only SocketMost HAT dependencies on desktop hosts.
+npmRebuild: false
 publish:
-  provider: generic
-  url: https://example.com/auto-updates
+  provider: github
+  owner: rhysmorgan134
+  repo: most-explorer

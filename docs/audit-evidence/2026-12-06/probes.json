@@ -1,0 +1,82 @@
+{
+  "baseline": "22654c4",
+  "hardwareAccess": false,
+  "note": "These assertions reproduce baseline defects; they are not a passing product test suite.",
+  "observations": [
+    {
+      "name": "Repeated unsegmented registry accumulates duplicates",
+      "confirmed": true,
+      "detail": "One record received twice produces two records instead of a fresh snapshot."
+    },
+    {
+      "name": "Final multipart sequence is not validated",
+      "confirmed": true,
+      "detail": "Sequence 0 then 7 is published as a complete registry."
+    },
+    {
+      "name": "Multipart data from different nodes is combined",
+      "confirmed": true,
+      "detail": "Start from node 1 and final from node 2 publish one combined registry."
+    },
+    {
+      "name": "New multipart start retains old partial payload",
+      "confirmed": true,
+      "detail": "Restart retains the abandoned first record; three entries instead of two."
+    },
+    {
+      "name": "Segmentation error detail is read from the error-code byte",
+      "confirmed": true,
+      "detail": "Detail 03 (unexpected sequence) is not decoded."
+    },
+    {
+      "name": "Port selection ignores vendor and disables exclusive locking",
+      "confirmed": true,
+      "detail": "An unrelated mock VID with PID 4011 is accepted; lock=false."
+    },
+    {
+      "name": "Connection schedules an unsolicited microphone routing command",
+      "confirmed": true,
+      "detail": "Three-second connection timer sends firmware command 112."
+    },
+    {
+      "name": "Firmware event 10 schedules host operating-system shutdown",
+      "confirmed": true,
+      "detail": "Intercepted with a fake exec; no operating-system command was executed."
+    },
+    {
+      "name": "Settings decoder truncates the 16-bit shutdown function ID",
+      "confirmed": true,
+      "detail": "Read/save changes 0xABC to 0x0BC."
+    },
+    {
+      "name": "Saving settings clears reserved flags and uses a legacy length",
+      "confirmed": true,
+      "detail": "Flags 6/7 are lost; header length is 40 for 48 actual payload bytes. Preserve compatibility deliberately."
+    },
+    {
+      "name": "Boot-to-DFU constructs a command but never writes it",
+      "confirmed": true,
+      "detail": "No mock serial write occurs."
+    },
+    {
+      "name": "USB audio routing controls are no-ops",
+      "confirmed": true,
+      "detail": "All five calls issue no transport operation."
+    },
+    {
+      "name": "JLR source switching throws because the audio controller is absent",
+      "confirmed": true,
+      "detail": "The visible source-switch control reaches an uninitialised controller."
+    },
+    {
+      "name": "Oversized firmware is rejected after erasing the application region",
+      "confirmed": true,
+      "detail": "Fifty mock erase commands precede oversize rejection; no USB device was accessed."
+    },
+    {
+      "name": "DFU polling ignores the upper 16 bits of the requested timeout",
+      "confirmed": true,
+      "detail": "Mock 257 ms timeout is interpreted as 1 ms."
+    }
+  ]
+}
