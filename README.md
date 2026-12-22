@@ -1,16 +1,22 @@
 # MOST Explorer
 
+## Start here: PiMost user guide
+
+### [Open the illustrated PiMost guide →](https://rhysmorgan134.github.io/most-explorer/)
+
+**New to PiMost? Start with the guide.** It walks through board connections, 12 V power and polarity, LEDs, MOST Explorer settings, and firmware updates—including how to enter DFU mode.
+
+Keep the guide open while setting up your board. The reference and developer information below provides additional detail.
+
+---
+
 A desktop research tool for **PiMost USB** boards and MOST networks. Inspect received control messages, request the network registry, explore device functions, send manual messages, configure the board and download application firmware from GitHub.
 
 This repository contains the original Electron application. It is separate from the experimental **MOST Explorer Next** project. The main supported path in this version is **PiMost USB / V2 firmware**; visible network/HAT and audio-routing experiments are not all implemented.
 
 > **Research and development only:** PiMost hardware, PiMost firmware and MOST Explorer are provided purely for research and development purposes. They are not approved or certified for road-vehicle integration or safety-critical use. Work on equipment you own or are authorised to test, preferably on an isolated bench network. Do not operate this software while driving. Read the [full disclaimer](DISCLAIMER.md).
 
-## PiMost user guide
-
-[Read the illustrated PiMost guide](https://rhysmorgan134.github.io/most-explorer/) · [Guide source](docs/pimost-user-guide/README.md) · [GitHub Pages setup](docs/PAGES_SETUP.md)
-
-Board connections, power polarity, LEDs, MOST Explorer settings and firmware updates. Publish the guide from `main` and `/docs` in the repository's Pages settings.
+[Guide source](docs/pimost-user-guide/README.md) · [GitHub Pages setup](docs/PAGES_SETUP.md)
 
 ## Contents
 
