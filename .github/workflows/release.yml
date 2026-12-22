@@ -136,6 +136,10 @@ jobs:
       contents: write
       actions: read
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.commit }}
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           pattern: most-explorer-*
@@ -166,9 +170,13 @@ jobs:
           else
             flags=()
             [[ "${IS_PRERELEASE}" == true ]] && flags+=(--prerelease)
-            gh release create "${RELEASE_TAG}" --verify-tag --draft --generate-notes --title "MOST Explorer ${RELEASE_TAG}" "${flags[@]}"
+            notes=(--generate-notes)
+            [[ ! -f "docs/releases/${RELEASE_TAG}.md" ]] || notes=(--notes-file "docs/releases/${RELEASE_TAG}.md")
+            gh release create "${RELEASE_TAG}" --verify-tag --draft --title "MOST Explorer ${RELEASE_TAG}" "${notes[@]}" "${flags[@]}"
           fi
           for file in release-assets/SHA256SUMS-*.txt; do (cd release-assets && sha256sum --check "$(basename "${file}")"); done
           gh release upload "${RELEASE_TAG}" release-assets/* --clobber
           # Published releases appear only once all assets have uploaded successfully.
-          gh release edit "${RELEASE_TAG}" --draft=false --prerelease="${IS_PRERELEASE}"
+          latest=()
+          [[ "${IS_PRERELEASE}" == true ]] || latest+=(--latest)
+          gh release edit "${RELEASE_TAG}" --draft=false --prerelease="${IS_PRERELEASE}" "${latest[@]}"

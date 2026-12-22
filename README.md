@@ -6,6 +6,12 @@ This repository contains the original Electron application. It is separate from 
 
 > **Research and development only:** PiMost hardware, PiMost firmware and MOST Explorer are provided purely for research and development purposes. They are not approved or certified for road-vehicle integration or safety-critical use. Work on equipment you own or are authorised to test, preferably on an isolated bench network. Do not operate this software while driving. Read the [full disclaimer](DISCLAIMER.md).
 
+## PiMost user guide
+
+[Read the illustrated PiMost guide](https://rhysmorgan134.github.io/most-explorer/) · [Guide source](docs/pimost-user-guide/README.md) · [GitHub Pages setup](docs/PAGES_SETUP.md)
+
+Board connections, power polarity, LEDs, MOST Explorer settings and firmware updates. Publish the guide from `main` and `/docs` in the repository's Pages settings.
+
 ## Contents
 
 - [Download and install](#download-and-install)

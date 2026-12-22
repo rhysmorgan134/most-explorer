@@ -59,7 +59,7 @@ Build smoke tests explicitly disable board/network transports. No physical board
 
 ## Make a release
 
-1. Use a tested commit containing `.github/workflows/release.yml`, the release scripts and intended USB app source. The `usb` source line differs substantially from the older default `main`; do not tag the wrong branch or overwrite main merely to add a workflow.
+1. Use a tested commit on `main`, which now contains the USB app, release workflow and illustrated guide. Create new release tags from the reviewed `main` commit.
 2. Ensure the new Pi runner is online and the repository allows GitHub Actions. Only the publish job receives `contents: write`.
 3. Create a new SemVer tag. A prerelease is recommended for development packages:
 
@@ -71,7 +71,7 @@ git push origin v3.0.0-beta.5
 The version in that tag is applied to package metadata inside each build; the workflow does not commit a version bump back to the repository. Tags must be `vMAJOR.MINOR.PATCH` with an optional valid prerelease suffix. Build metadata suffixes (`+...`) are deliberately not accepted.
 
 4. Watch **Actions → Build and publish MOST Explorer**. Each job installs locked dependencies, runs download/version checks, builds for its native OS/architecture, tests the real sample-rate settings UI and the existing wire-format flag with hardware mocked, loads the packaged USB module without opening it, tests packaged renderer/preload startup with hardware disabled, and writes SHA-256 checksums.
-5. All four jobs must succeed. The publish job verifies the tag still identifies the same commit, creates/reuses a **draft**, checks the downloaded artifact checksums, uploads all assets and then publishes it. Tags containing a prerelease suffix are marked prerelease. An already published release is not replaced: use a new version.
+5. All four jobs must succeed. The publish job verifies the tag still identifies the same commit, creates/reuses a **draft**, checks the downloaded artifact checksums, uploads all assets and then publishes it. Tags containing a prerelease suffix are marked prerelease. Stable releases are explicitly marked Latest after publication. An already published release is not replaced: use a new version.
 
 For a failed tag build, use **Re-run failed jobs**. A failure while uploading leaves a draft that can be retried; it cannot expose a partial published release. **Run workflow** accepts an existing tag once this workflow is present on GitHub's default branch; tag-push triggers work from the tagged branch itself without changing the default branch.
 
